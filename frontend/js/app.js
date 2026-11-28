@@ -1,7 +1,4 @@
-// INVENTORY_API and LOW_STOCK_LIMIT come from js/config.js, and pageUrl, chosenRole,
-// roleLabel, resetLoginSteps and hidePasswords from js/common.js (both loaded first).
-
-// ---------- Page elements ----------
+// Page elements
 const apiStatus = document.querySelector('#api-status');
 const toast = document.querySelector('#toast');
 const loginPanel = document.querySelector('#login-panel');
@@ -42,22 +39,18 @@ const editWarehouseLocation = document.querySelector('#edit-warehouse-location')
 const editWarehouseCancel = document.querySelector('#edit-warehouse-cancel');
 const warehouseEditFeedback = document.querySelector('#warehouse-edit-feedback');
 
-// ---------- Data kept by the page ----------
-// Lab 8: the login token is kept in localStorage, so a page refresh stays logged in
+// Data kept by the page
 let authToken = localStorage.getItem('authToken');
-let allItems = [];      // every item, for the item lists
-let currentStock = [];  // stock records of the chosen warehouse
-let warehouses = [];    // every warehouse, for the bar on the left
+let allItems = [];
+let currentStock = [];
+let warehouses = [];
 let selectedWarehouseId = null;
-let currentUser = null;   // who is logged in: { username, role }
-let shownAlerts = [];        // low-stock alerts received since the page opened, newest first
-let currentWarehouse = null;  // the chosen warehouse: { warehouseId, name, location }
+let currentUser = null;
+let shownAlerts = [];
+let currentWarehouse = null;
 let toastTimer = null;
 
-// ---------- Helpers ----------
-
 // Send a request, read the JSON answer, and throw if the status is not 2xx.
-// If we are logged in, the token is added to every request.
 async function apiRequest(url, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (authToken) {
@@ -71,14 +64,12 @@ async function apiRequest(url, options = {}) {
     body = await response.json();
   }
 
-  // 401 while logged in means the token is not valid any more: log in again
   if (response.status === 401 && authToken) {
     clearLogin();
     showLogin('Your session ended. Log in again.');
   }
 
   if (!response.ok) {
-    // Our API errors look like { error: { code, message } }
     const text = body?.error?.message || `Request failed (${response.status})`;
     throw new Error(text);
   }
@@ -86,8 +77,7 @@ async function apiRequest(url, options = {}) {
   return body;
 }
 
-// Shows a short message at the top of the screen for a few seconds.
-// kind is 'good', 'bad' or 'warn'
+// Shows a short message at the top of the screen for a few seconds
 function showToast(text, kind) {
   toast.textContent = text;
   toast.className = `toast ${kind}`;
@@ -135,15 +125,11 @@ function stockStatus(quantity) {
   return 'ok';
 }
 
-// ---------- Warehouses and stock ----------
-
 // GET /api/warehouses -> fill the warehouse bar, then show the chosen warehouse's stock
 async function loadWarehouses() {
   try {
     warehouses = await apiRequest(`${INVENTORY_API}/api/warehouses`);
 
-    // Coming from the Transfers page with ?warehouse=WH-101 opens that warehouse;
-    // otherwise keep the current one, or start with the first
     const wanted = new URLSearchParams(window.location.search).get('warehouse');
     const exists = (id) => warehouses.some((warehouse) => warehouse.warehouseId === id);
     if (wanted && exists(wanted)) {
@@ -257,7 +243,6 @@ function renderStock(stock) {
     const row = document.createElement('tr');
     row.className = status;
 
-    // Item name and SKU
     const itemCell = document.createElement('td');
     const name = document.createElement('span');
     name.className = 'item-name';
@@ -265,28 +250,22 @@ function renderStock(stock) {
     const sku = document.createElement('span');
     sku.className = 'item-sku';
     sku.textContent = record.sku;
-    // Link to the Transfers page, with this warehouse and item already chosen
     const transferLink = document.createElement('a');
     transferLink.className = 'row-link';
     transferLink.href = pageUrl('transfers', { from: selectedWarehouseId, item: record.itemId });
     transferLink.textContent = 'Request a transfer';
     itemCell.append(name, sku, transferLink);
 
-    // Quantity in big numbers
     const qtyCell = document.createElement('td');
     qtyCell.className = 'qty';
     qtyCell.textContent = record.quantity;
 
-    // Status label
     const statusCell = document.createElement('td');
     const badge = document.createElement('span');
     badge.className = `status ${status}`;
     badge.textContent = status === 'ok' ? 'OK' : status === 'low' ? 'Low' : 'Out of stock';
     statusCell.append(badge);
 
-    // Units box with Add and Remove buttons. This corrects the stock of ONE warehouse
-    // (a delivery from a supplier, damaged goods). Moving stock between warehouses
-    // is done with a transfer: Transfers -> Approvals -> Tracking.
     const moveCell = document.createElement('td');
     moveCell.className = 'move-cell';
     const move = document.createElement('div');
@@ -310,7 +289,6 @@ function renderStock(stock) {
     move.append(units, add, remove);
     moveCell.append(move);
 
-    // An empty record can be taken out of this warehouse (managers only)
     if (record.quantity === 0 && isManager()) {
       const drop = document.createElement('button');
       drop.type = 'button';
@@ -367,8 +345,6 @@ async function removeRecord(record) {
   }
 }
 
-// ---------- Low-stock alerts (managers) ----------
-
 // GET /api/alerts -> the new alerts that SNS put in the SQS queue since the last check
 async function loadAlerts() {
   if (!isManager()) {
@@ -380,7 +356,6 @@ async function loadAlerts() {
     shownAlerts = [...alerts.reverse(), ...shownAlerts].slice(0, 10);
     renderAlerts();
   } catch (error) {
-    // The queue cannot be read: the page still works without alerts
     console.error(error);
   }
 }
@@ -412,7 +387,7 @@ setInterval(() => {
   }
 }, 20000);
 
-// ---------- Change a warehouse (managers) ----------
+// Change a warehouse (managers)
 
 editWarehouseButton.addEventListener('click', () => {
   editWarehouseName.value = currentWarehouse.name;
@@ -447,8 +422,6 @@ warehouseEditForm.addEventListener('submit', async (event) => {
     setFeedback(warehouseEditFeedback, `Not saved: ${error.message}`, 'bad');
   }
 });
-
-// ---------- Items ----------
 
 // GET /api/items -> keep the list and fill the item choices
 async function loadItems() {
@@ -574,7 +547,6 @@ async function searchItems(text) {
       head.append(info, button);
       line.append(head);
 
-      // Managers can change or delete an item
       if (isManager()) {
         line.append(buildItemActions(item, line));
       }
@@ -653,7 +625,6 @@ function buildItemEditForm(item, line) {
   feedback.className = 'feedback';
   form.append(buttons, feedback);
 
-  // PATCH /api/items/:id -> save the changes
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     try {
@@ -698,7 +669,6 @@ function buildDeleteQuestion(item, line) {
   keep.textContent = 'Keep it';
   keep.addEventListener('click', () => box.replaceWith(buildItemActions(item, line)));
 
-  // DELETE /api/items/:id -> the item is deleted (only if no warehouse holds it)
   yes.addEventListener('click', async () => {
     try {
       await apiRequest(`${INVENTORY_API}/api/items/${item.itemId}`, { method: 'DELETE' });
@@ -756,7 +726,6 @@ async function toggleWhere(item, line, button) {
       list.append(total);
     }
 
-    // Link to the Tracking page, which shows where this item has moved
     const history = document.createElement('a');
     history.className = 'row-link';
     history.href = pageUrl('tracking', { item: item.itemId });
@@ -774,8 +743,6 @@ async function toggleWhere(item, line, button) {
   }
 }
 
-// ---------- Connection status ----------
-
 // Shows in the top bar if the API is reachable
 async function checkApi() {
   try {
@@ -788,8 +755,6 @@ async function checkApi() {
     apiStatus.className = 'api-status offline';
   }
 }
-
-// ---------- Login and logout ----------
 
 // Forgets the token in this browser
 function clearLogin() {
@@ -810,8 +775,7 @@ function showLogin(text) {
   setFeedback(loginFeedback, text || '', text ? 'bad' : '');
 }
 
-// Shows the app for a logged-in user; only managers see "Stock a new item here"
-// and the Approvals tab in the menu
+// Shows the app for a logged-in user
 async function showApp(user) {
   currentUser = user;
   loginPanel.hidden = true;

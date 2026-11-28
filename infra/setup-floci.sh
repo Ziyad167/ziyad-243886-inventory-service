@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Creates the Inventory service resources on Floci (local AWS), like Lab 8:
-#   1) DynamoDB: 5 tables
-#   2) IAM: a role with a least-privilege policy
-#   3) S3: a bucket that serves the frontend
-#   4) SNS + SQS: low-stock alerts (SNS sends them, the SQS queue keeps them)
-# Run from the project root, in Git Bash:   bash infra/setup-floci.sh
-# Safe to run again: anything that already exists is skipped.
+# Creates the Inventory service resources on Floci (local AWS), like Lab 8
 
 # Floci accepts these dummy test credentials (they are not real secrets)
 export AWS_ACCESS_KEY_ID=test

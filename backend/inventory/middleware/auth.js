@@ -13,7 +13,6 @@ async function requireLogin(req, res, next) {
       });
     }
 
-    // Save who is logged in, so the next functions can use it
     req.user = user;
     req.token = token;
     next();

@@ -1,14 +1,13 @@
-/* Warehouse rack-sign look: slate, concrete grey, and safety yellow
-   used only to mark low stock (like hazard tape in a warehouse). */
+/* Warehouse rack-sign look: slate, concrete grey, and safety yellow used only to mark low stock (like hazard tape in a warehouse). */
 :root {
-    --slate: #22303c;      /* top bar, main text */
-    --steel: #5b6b79;      /* secondary text */
-    --concrete: #e6eaed;   /* page background */
-    --line: #c9d1d8;       /* borders and dividers */
-    --label: #ffffff;      /* panels */
-    --safety: #f5b800;     /* low stock only */
-    --go: #2e7d4f;         /* success */
-    --stop: #b3261e;       /* errors, out of stock */
+    --slate: #22303c;
+    --steel: #5b6b79;
+    --concrete: #e6eaed;
+    --line: #c9d1d8;
+    --label: #ffffff;
+    --safety: #f5b800;
+    --go: #2e7d4f;
+    --stop: #b3261e;
     --sign-font: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
     --text-font: 'Barlow', Arial, sans-serif;
 }
@@ -49,7 +48,7 @@ h1, h2, h3 {
     outline-offset: 2px;
 }
 
-/* ---------- Top bar ---------- */
+/* Top bar */
 .topbar {
     display: flex;
     flex-wrap: wrap;
@@ -150,7 +149,7 @@ h1, h2, h3 {
     font-size: 0.95rem;
 }
 
-/* ---------- Buttons and fields ---------- */
+/* Buttons and fields */
 button {
     font: inherit;
     font-weight: 600;
@@ -217,7 +216,7 @@ label {
 .feedback.good { color: var(--go); }
 .feedback.bad { color: var(--stop); }
 
-/* ---------- Toast (messages at the top of the screen) ---------- */
+/* Toast (messages at the top of the screen) */
 .toast {
     position: fixed;
     top: 1rem;
@@ -236,7 +235,7 @@ label {
 .toast.bad { border-left: 6px solid #ff6b5e; }
 .toast.warn { border-left: 6px solid var(--safety); }
 
-/* ---------- Login ---------- */
+/* Login */
 .login {
     width: min(600px, 92%);
     margin: 4rem auto;
@@ -257,7 +256,7 @@ label {
     color: var(--steel);
 }
 
-/* ---------- Main layout ---------- */
+/* Main layout */
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
@@ -381,8 +380,7 @@ label {
     color: var(--steel);
 }
 
-/* ---------- Tools column: one sheet, sections divided by lines ---------- */
-/* The control bar on the right stays in view while the stock list scrolls */
+/* Tools column: one sheet, sections divided by lines */
 .tools {
     position: sticky;
     top: 1rem;
@@ -473,7 +471,7 @@ label {
     color: var(--slate);
 }
 
-/* ---------- Login: step 1 role buttons, step 2 form ---------- */
+/* Login: step 1 role buttons, step 2 form */
 .role-options {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -663,7 +661,7 @@ label {
     display: block;
 }
 
-/* ---------- Inventory: warehouse card (left) | check stock and tools (right) ---------- */
+/* Inventory: warehouse card (left) | check stock and tools (right) */
 .inventory-layout {
     grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
     gap: 1.75rem;
@@ -775,7 +773,7 @@ label {
     background: #fff8df;
 }
 
-/* ---------- Small screens ---------- */
+/* Small screens */
 @media (max-width: 760px) {
     .layout {
         grid-template-columns: 1fr;
@@ -869,7 +867,7 @@ label {
         transition: none !important;
     }
 }
-/* ---------- Change and delete (managers) ---------- */
+/* Change and delete (managers) */
 button.link-button {
     padding: 0;
     border: 0;
@@ -934,7 +932,7 @@ button.button-secondary.danger {
     }
 }
 
-/* ---------- Alerts and messages from SNS / SQS (top of the page) ---------- */
+/* Alerts and messages from SNS / SQS (top of the page) */
 .alerts {
     grid-column: 1 / -1;
     padding: 1rem 1.4rem;
