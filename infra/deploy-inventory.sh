@@ -1,13 +1,5 @@
 #!/usr/bin/env bash
-# Deploys the Inventory backend on Floci as a Lambda function behind API Gateway (Labs 6 and 7):
-#   1) builds backend/inventory/lambda.zip (no .env inside)
-#   2) lets the IAM role be used by Lambda
-#   3) creates the Lambda function inventory-api (or updates its code)
-#   4) creates the HTTP API inventory-http-api with one route per endpoint
-#   5) writes the API address into frontend/js/config.js and uploads it to the S3 buckets
-# Run from the project root in Git Bash, after the three setup-*.sh scripts:
-#   bash infra/deploy-inventory.sh
-# Safe to run again after a code change: it updates the code and keeps the same address.
+# Deploys the Inventory backend on Floci as a Lambda function behind API Gateway (Labs 6 and 7)
 set -e
 
 # Floci accepts these dummy test credentials (they are not real secrets)
@@ -42,7 +34,7 @@ ENV_JSON='{"Variables":{
   "LOW_STOCK_TOPIC_ARN":"arn:aws:sns:us-east-1:000000000000:inventory-low-stock-topic",
   "LOW_STOCK_QUEUE_URL":"http://localhost:4566/000000000000/inventory-low-stock-alerts"}}'
 
-# Every endpoint of the Inventory service. API Gateway answers 404 to anything else.
+# Every endpoint of the Inventory service
 ROUTES=(
   "GET /api/health"
   "POST /api/auth/login" "GET /api/auth/me" "POST /api/auth/logout"
@@ -109,7 +101,7 @@ else
   echo "  API $API_NAME already exists: $API_ID"
 fi
 # The pages call the API on the same address as the S3 pages (localhost:4566), so no DNS name
-# and no CORS preflight across sites are needed:
+# and no CORS preflight across sites are needed
 API_URL="http://localhost:4566/_aws/execute-api/$API_ID/\$default"
 # The same API by its API Gateway name (needs the DNS name localhost.floci.io to work)
 GATEWAY_URL=http://$API_ID.execute-api.localhost.floci.io:4566

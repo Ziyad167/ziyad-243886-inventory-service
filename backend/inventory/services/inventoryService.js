@@ -4,7 +4,6 @@ const ddb = require('../db');
 const TABLE = 'InventoryStock';
 
 // Returns all the inventory records of one warehouse.
-// The FilterExpression asks DynamoDB to return only that warehouse's records.
 async function listByWarehouse(warehouseId) {
   const result = await ddb.send(new ScanCommand({
     TableName: TABLE,

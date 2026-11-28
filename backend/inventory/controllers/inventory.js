@@ -37,7 +37,6 @@ async function createInventoryRecord(req, res, next) {
       return sendError(res, 400, 'VALIDATION_ERROR', problem);
     }
 
-    // The warehouse and the item must both exist
     const warehouse = await warehouseService.findWarehouseById(warehouseId);
     if (!warehouse) {
       return sendError(res, 404, 'WAREHOUSE_NOT_FOUND', 'Warehouse not found.');
@@ -73,7 +72,6 @@ async function listWarehouseInventory(req, res, next) {
     const records = await inventoryService.listByWarehouse(warehouseId);
     const items = await itemService.readItems();
 
-    // Add the item's name and SKU to each record so the answer is easy to read
     const stock = records.map((record) => {
       const item = items.find((one) => one.itemId === record.itemId);
       return {
@@ -106,11 +104,9 @@ function validateAvailabilityQuery(warehouseId, itemId, quantity) {
 }
 
 // GET /api/inventory/availability?warehouseId=..&itemId=..&quantity=..
-// -> 200 with { availableQuantity, isAvailable, ... }, or 400 / 404
 async function checkAvailability(req, res, next) {
   try {
     const { warehouseId, itemId } = req.query;
-    // Values in the URL are always text, so turn quantity into a number
     const quantity = Number(req.query.quantity);
 
     const problem = validateAvailabilityQuery(warehouseId, itemId, quantity);
@@ -134,7 +130,6 @@ async function checkAvailability(req, res, next) {
   }
 }
 // PATCH /api/inventory/:id with { "change": 10 } or { "change": -10 }
-// -> 200 with the updated record, or 400 / 404 / 409 / 415
 async function updateStock(req, res, next) {
   try {
     if (!req.is('application/json')) {
@@ -161,7 +156,6 @@ async function updateStock(req, res, next) {
 
      const updated = await inventoryService.changeQuantity(req.params.id, change);
 
-    // Warn managers through SNS if the stock is now below the limit
     const lowStockAlert = await alertService.sendLowStockAlert(updated);
     res.status(200).json({ ...updated, lowStockAlert });
   } catch (error) {

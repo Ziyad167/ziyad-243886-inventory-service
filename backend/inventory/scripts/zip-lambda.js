@@ -1,5 +1,4 @@
 // Builds backend/lambda.zip: the code Lambda runs.  Usage:  npm run zip
-// Contains ONLY what the app needs. backend/.env (secrets) and data/ are never included.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');

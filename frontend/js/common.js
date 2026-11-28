@@ -1,10 +1,4 @@
-// Shared by the Inventory, Transfers, Approvals and Tracking pages:
-// links between the pages, the two-step login (choose a role, then log in),
-// and the eye button on password fields.
-
 // Returns the address of a page, with optional ?key=value parameters.
-// On Floci each service's pages are in its own S3 bucket; with http-server they are all in one folder.
-// The Approvals page belongs to the Transfers service, so it is in the transfers bucket.
 const PAGE_BUCKETS = {
   inventory: 'inventory-frontend',
   transfers: 'transfers-frontend',
@@ -63,7 +57,6 @@ async function refreshApprovalCount() {
     count.textContent = waiting.length;
     count.hidden = waiting.length === 0;
   } catch (error) {
-    // The Transfers backend is not running: show the tab without a number
     console.error(error);
   }
 }
@@ -73,7 +66,7 @@ function roleLabel(role) {
   return role === 'manager' ? 'Manager' : 'Staff';
 }
 
-// ---------- Two-step login: 1) choose a role  2) username and password ----------
+// Two-step login: 1) choose a role  2) username and password
 
 let selectedRole = null;
 
@@ -86,7 +79,6 @@ function setupRoleSteps() {
   const cards = document.querySelectorAll('.role-card[data-role]');
   const continueButton = document.querySelector('#role-continue');
 
-  // Step 1: clicking a card selects it (the yellow check appears) and enables Continue
   cards.forEach((card) => {
     card.addEventListener('click', () => {
       selectedRole = card.dataset.role;
@@ -95,7 +87,6 @@ function setupRoleSteps() {
     });
   });
 
-  // Continue opens step 2 for the chosen role
   continueButton.addEventListener('click', () => {
     if (!selectedRole) {
       return;
@@ -106,7 +97,6 @@ function setupRoleSteps() {
     document.querySelector('#login-username').focus();
   });
 
-  // "Change role" goes back to step 1
   document.querySelector('#change-role').addEventListener('click', resetLoginSteps);
 }
 
@@ -122,7 +112,7 @@ function resetLoginSteps() {
   document.querySelector('#login-feedback').textContent = '';
 }
 
-// ---------- Password fields: the eye button shows or hides the password ----------
+// Password fields: the eye button shows or hides the password
 
 function setupPasswordToggles() {
   document.querySelectorAll('.password-field').forEach((field) => {
@@ -131,7 +121,6 @@ function setupPasswordToggles() {
     button.addEventListener('click', () => {
       const show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      // aria-pressed switches the icon in the CSS (open eye / crossed eye)
       button.setAttribute('aria-pressed', String(show));
       button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
